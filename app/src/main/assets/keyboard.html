@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber Hacker Deck — System Keyboard</title>
+  <style>
+    :root {
+      --kb-bg-outer: #05080d;
+      --kb-bg-panel: #0d1117;
+      --kb-bg-key: #131b26;
+      --kb-bg-key-sub: #0f1620;
+      --kb-bg-key-hover: #1a2636;
+      --kb-border: #1e3a5f;
+      --kb-accent: #10b981;
+      --kb-accent-bright: #00c853;
+      --kb-cyber-blue: #38bdf8;
+      --kb-warn: #f59e0b;
+      --kb-text: #f8fafc;
+      --kb-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--kb-bg-outer);
+      color: var(--kb-text);
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ime-shell {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 4px;
+      background: rgba(13, 17, 23, 0.98);
+      border-top: 1px solid var(--kb-border);
+    }
+
+    .ime-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 4px 4px;
+    }
+
+    .ime-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--kb-cyber-blue);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ime-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: var(--kb-bg-key);
+      color: var(--kb-text);
+      border: 1px solid var(--kb-border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mini-btn.active {
+      border-color: var(--kb-accent);
+      color: var(--kb-accent-bright);
+    }
+
+    .kb-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .kb-row {
+      display: grid;
+      gap: 2.5px;
+      width: 100%;
+    }
+
+    .kb-row.hidden-row {
+      display: none;
+    }
+
+    .row-fn { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+    .row-num { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+    .row-qwerty { grid-template-columns: 1.15fr repeat(10, minmax(0, 1fr)) 0.9fr 0.9fr 1fr; }
+    .row-asdf { grid-template-columns: 1.25fr repeat(9, minmax(0, 1fr)) 0.9fr 0.9fr 1.35fr; }
+    .row-zxcv { grid-template-columns: 1.45fr repeat(7, minmax(0, 1fr)) 0.9fr 0.9fr 0.9fr 0.95fr 1.2fr; }
+    .row-bottom { grid-template-columns: 1.15fr 1fr 1fr 2.6fr 1fr 1fr 0.9fr 0.9fr 0.9fr; }
+
+    .key-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 41px;
+      min-width: 0;
+      background: var(--kb-bg-key);
+      color: var(--kb-text);
+      border: 1px solid var(--kb-border);
+      border-radius: 6px;
+      padding: 2px 1px;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    .key-btn.fn-key {
+      height: 28px;
+      background: var(--kb-bg-key-sub);
+    }
+
+    .key-sub {
+      position: absolute;
+      top: 1.5px;
+      right: 2.5px;
+      font-size: 7.5px;
+      font-weight: 700;
+      color: var(--kb-cyber-blue);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .key-ctrl-hint {
+      position: absolute;
+      top: 1.5px;
+      left: 2.5px;
+      font-size: 6.5px;
+      font-weight: 700;
+      color: var(--kb-accent);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .key-main {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 5px;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .key-btn.fn-key .key-main {
+      margin-top: 0;
+      font-size: 8.5px;
+    }
+
+    .key-btn.holding {
+      border-color: var(--kb-warn);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5) inset;
+    }
+
+    .key-btn.pressed {
+      background: var(--kb-bg-key-hover);
+      border-color: var(--kb-accent-bright);
+      transform: scale(0.94);
+    }
+
+    .key-btn.mod-active {
+      background: var(--kb-accent-bright);
+      color: #052012;
+      border-color: var(--kb-accent-bright);
+    }
+
+    .key-btn.mod-active .key-sub,
+    .key-btn.mod-active .key-ctrl-hint {
+      color: #052012;
+    }
+  </style>
+</head>
+<body>
+  <div class="ime-shell">
+    <div class="ime-bar">
+      <div class="ime-status" id="kbModeStatus">CTRL: OFF · SHIFT: OFF · CAPS: OFF · ALT: OFF</div>
+      <div class="ime-actions">
+        <button type="button" class="mini-btn active" id="toggleFnBtn">FN</button>
+        <button type="button" class="mini-btn" id="switchKbBtn">🌐</button>
+        <button type="button" class="mini-btn" id="hideKbBtn">⌄</button>
+      </div>
+    </div>
+    <div class="kb-rows" id="keyboardContainer"></div>
+  </div>
+
+  <script>
+    const keyboardContainer = document.getElementById("keyboardContainer");
+    const kbModeStatus = document.getElementById("kbModeStatus");
+    const toggleFnBtn = document.getElementById("toggleFnBtn");
+
+    const hasBridge = typeof window.AndroidIME !== "undefined";
+    const LONG_PRESS_MS = 350;
+
+    // Android KeyEvent constants
+    const KC = {
+      TAB: 61, ENTER: 66, ESC: 111,
+      LEFT: 21, RIGHT: 22, UP: 19, DOWN: 20,
+      HOME: 122, END: 123,
+      A: 29, C: 31, D: 32, F: 34, S: 47, V: 50, X: 52, Y: 53, Z: 54,
+      META_CTRL: 0x1000, META_SHIFT: 0x1
+    };
+
+    const kbState = {
+      ctrl: false,
+      shift: false,
+      caps: false,
+      alt: false,
+      showFn: true
+    };
+
+    const LAYOUT = {
+      fnRow: [
+        { main: "ESC", type: "sys" },
+        { main: "F1", type: "fn" },
+        { main: "F2", type: "fn" },
+        { main: "F3", type: "fn" },
+        { main: "F4", type: "fn" },
+        { main: "F5", type: "fn" },
+        { main: "F6", type: "fn" },
+        { main: "F7", type: "fn" },
+        { main: "F8", type: "fn" },
+        { main: "F9", type: "fn" },
+        { main: "F10", type: "fn" },
+        { main: "F11", type: "fn" },
+        { main: "F12", type: "fn" },
+        { main: "DEL", sub: "WDEL", type: "sys" }
+      ],
+      numRow: [
+        { main: "`", sub: "~" },
+        { main: "1", sub: "!" },
+        { main: "2", sub: "@" },
+        { main: "3", sub: "#" },
+        { main: "4", sub: "$" },
+        { main: "5", sub: "%" },
+        { main: "6", sub: "^" },
+        { main: "7", sub: "&" },
+        { main: "8", sub: "*" },
+        { main: "9", sub: "(" },
+        { main: "0", sub: ")" },
+        { main: "-", sub: "_" },
+        { main: "=", sub: "+" },
+        { main: "BKSP", sub: "WBSP", type: "sys" }
+      ],
+      qwertyRow: [
+        { main: "TAB", sub: "UNTAB", type: "sys" },
+        { main: "Q", sub: "1" },
+        { main: "W", sub: "2" },
+        { main: "E", sub: "3" },
+        { main: "R", sub: "4" },
+        { main: "T", sub: "5" },
+        { main: "Y", sub: "6", ctrlHint: "Redo" },
+        { main: "U", sub: "7" },
+        { main: "I", sub: "8" },
+        { main: "O", sub: "9" },
+        { main: "P", sub: "0" },
+        { main: "[", sub: "{" },
+        { main: "]", sub: "}" },
+        { main: "\\", sub: "|" }
+      ],
+      asdfRow: [
+        { main: "CAPS", type: "mod" },
+        { main: "A", sub: "@", ctrlHint: "All" },
+        { main: "S", sub: "#", ctrlHint: "Save" },
+        { main: "D", sub: "$", ctrlHint: "Dup" },
+        { main: "F", sub: "_", ctrlHint: "Find" },
+        { main: "G", sub: "&" },
+        { main: "H", sub: "-" },
+        { main: "J", sub: "+" },
+        { main: "K", sub: "(" },
+        { main: "L", sub: ")" },
+        { main: ";", sub: ":" },
+        { main: "'", sub: '"' },
+        { main: "ENTER", type: "sys" }
+      ],
+      zxcvRow: [
+        { main: "SHIFT", type: "mod" },
+        { main: "Z", sub: "*", ctrlHint: "Undo" },
+        { main: "X", sub: '"', ctrlHint: "Cut" },
+        { main: "C", sub: "'", ctrlHint: "Copy" },
+        { main: "V", sub: ":", ctrlHint: "Paste" },
+        { main: "B", sub: ";" },
+        { main: "N", sub: "!" },
+        { main: "M", sub: "?" },
+        { main: ",", sub: "<" },
+        { main: ".", sub: ">" },
+        { main: "/", sub: "?" },
+        { main: "▲", type: "nav" },
+        { main: "END", sub: "HOME", type: "nav" }
+      ],
+      bottomRow: [
+        { main: "CTRL", type: "mod" },
+        { main: "ALT", type: "mod" },
+        { main: "HOME", type: "nav" },
+        { main: "SPACE", sub: "4SP", type: "sys" },
+        { main: "{ }", sub: "( )", type: "snippet" },
+        { main: "</>", sub: "=>", type: "snippet" },
+        { main: "◀", sub: "W◀", type: "nav" },
+        { main: "▼", type: "nav" },
+        { main: "▶", sub: "W▶", type: "nav" }
+      ]
+    };
+
+    function setFeedback(msg) {
+      kbModeStatus.textContent = msg;
+      clearTimeout(window._fbTimer);
+      window._fbTimer = setTimeout(updateStatus, 1800);
+    }
+
+    function updateStatus() {
+      kbModeStatus.textContent =
+        `CTRL: ${kbState.ctrl ? "ON" : "OFF"} · ` +
+        `SHIFT: ${kbState.shift ? "ON" : "OFF"} · ` +
+        `CAPS: ${kbState.caps ? "ON" : "OFF"} · ` +
+        `ALT: ${kbState.alt ? "ON" : "OFF"}`;
+
+      document.querySelectorAll('[data-key="CTRL"]').forEach((el) => el.classList.toggle("mod-active", kbState.ctrl));
+      document.querySelectorAll('[data-key="SHIFT"]').forEach((el) => el.classList.toggle("mod-active", kbState.shift));
+      document.querySelectorAll('[data-key="CAPS"]').forEach((el) => el.classList.toggle("mod-active", kbState.caps));
+      document.querySelectorAll('[data-key="ALT"]').forEach((el) => el.classList.toggle("mod-active", kbState.alt));
+
+      const upperLetters = kbState.shift !== kbState.caps;
+      document.querySelectorAll(".key-btn[data-letter='true'] .key-main").forEach((span) => {
+        span.textContent = upperLetters ? span.textContent.toUpperCase() : span.textContent.toLowerCase();
+      });
+    }
+
+    function commit(text) {
+      if (hasBridge) {
+        window.AndroidIME.commitText(text);
+      } else {
+        setFeedback(`Preview commit: ${text}`);
+      }
+      if (kbState.shift) {
+        kbState.shift = false;
+        updateStatus();
+      }
+    }
+
+    function commitSnippet(text, cursorBack) {
+      if (hasBridge) {
+        window.AndroidIME.commitSnippet(text, cursorBack);
+      } else {
+        setFeedback(`Preview snippet: ${text}`);
+      }
+      if (kbState.shift) {
+        kbState.shift = false;
+        updateStatus();
+      }
+    }
+
+    function handleFnKey(main) {
+      switch (main) {
+        case "F1": commit("// "); setFeedback("F1 → //"); break;
+        case "F2":
+          if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.F, KC.META_CTRL);
+          setFeedback("F2 → Find");
+          break;
+        case "F3":
+          if (hasBridge) window.AndroidIME.sendKey(133); // KEYCODE_F3
+          setFeedback("F3 → Find Next");
+          break;
+        case "F4":
+          if (hasBridge) window.AndroidIME.toggleSelectionCase();
+          setFeedback("F4 → Toggle Case");
+          break;
+        case "F5":
+          commit(new Date().toISOString().replace("T", " ").slice(0, 19));
+          setFeedback("F5 → Timestamp");
+          break;
+        case "F6":
+          if (hasBridge) window.AndroidIME.wrapSelection("(", ")");
+          else commitSnippet("()", 1);
+          setFeedback("F6 → Wrap ()");
+          break;
+        case "F7":
+          if (hasBridge) window.AndroidIME.toggleLineComment();
+          setFeedback("F7 → Toggle //");
+          break;
+        case "F8":
+          commit("  ");
+          setFeedback("F8 → Indent");
+          break;
+        case "F9":
+          if (hasBridge) {
+            window.AndroidIME.performContextAction("selectAll");
+            window.AndroidIME.performContextAction("copy");
+          }
+          setFeedback("F9 → Copy All");
+          break;
+        case "F10":
+          if (hasBridge) window.AndroidIME.wrapSelection("{", "}");
+          else commitSnippet("{}", 1);
+          setFeedback("F10 → Wrap {}");
+          break;
+        case "F11":
+          toggleFnRow();
+          break;
+        case "F12":
+          if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.S, KC.META_CTRL);
+          setFeedback("F12 → Ctrl+S");
+          break;
+      }
+    }
+
+    function handleKeyAction(keyObj, isLongPress = false) {
+      const { main, sub, type } = keyObj;
+
+      if (main === "CTRL") { kbState.ctrl = !kbState.ctrl; updateStatus(); return; }
+      if (main === "SHIFT") { kbState.shift = !kbState.shift; updateStatus(); return; }
+      if (main === "CAPS") { kbState.caps = !kbState.caps; updateStatus(); return; }
+      if (main === "ALT") { kbState.alt = !kbState.alt; updateStatus(); return; }
+
+      if (main === "ESC") {
+        kbState.ctrl = false;
+        kbState.shift = false;
+        kbState.alt = false;
+        updateStatus();
+        if (hasBridge) window.AndroidIME.sendKey(KC.ESC);
+        setFeedback("ESC → Reset");
+        return;
+      }
+
+      if (type === "fn") {
+        handleFnKey(main);
+        return;
+      }
+
+      // Ctrl Shortcuts
+      if (kbState.ctrl) {
+        const upper = main.toUpperCase();
+        kbState.ctrl = false;
+        updateStatus();
+
+        if (upper === "A") { if (hasBridge) window.AndroidIME.performContextAction("selectAll"); setFeedback("Ctrl+A"); return; }
+        if (upper === "C") { if (hasBridge) window.AndroidIME.performContextAction("copy"); setFeedback("Ctrl+C"); return; }
+        if (upper === "V") { if (hasBridge) window.AndroidIME.performContextAction("paste"); setFeedback("Ctrl+V"); return; }
+        if (upper === "X") { if (hasBridge) window.AndroidIME.performContextAction("cut"); setFeedback("Ctrl+X"); return; }
+        if (upper === "Z") { if (hasBridge) window.AndroidIME.performContextAction("undo"); setFeedback("Ctrl+Z"); return; }
+        if (upper === "Y") { if (hasBridge) window.AndroidIME.performContextAction("redo"); setFeedback("Ctrl+Y"); return; }
+        if (upper === "D") { if (hasBridge) window.AndroidIME.duplicateLine(); setFeedback("Ctrl+D → Dup Line"); return; }
+        if (upper === "F") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.F, KC.META_CTRL); setFeedback("Ctrl+F"); return; }
+        if (upper === "S") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.S, KC.META_CTRL); setFeedback("Ctrl+S"); return; }
+        if (main === "◀") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.LEFT, KC.META_CTRL); return; }
+        if (main === "▶") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.RIGHT, KC.META_CTRL); return; }
+        if (main === "HOME") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.HOME, KC.META_CTRL); return; }
+        if (main === "END") { if (hasBridge) window.AndroidIME.sendKeyWithMeta(KC.END, KC.META_CTRL); return; }
+        return;
+      }
+
+      // System & Editing Keys
+      if (main === "BKSP") {
+        if (hasBridge) {
+          if (isLongPress) window.AndroidIME.deleteWordBack();
+          else window.AndroidIME.deleteBack(1);
+        }
+        return;
+      }
+      if (main === "DEL") {
+        if (hasBridge) {
+          if (isLongPress) window.AndroidIME.deleteWordForward();
+          else window.AndroidIME.deleteForward(1);
+        }
+        return;
+      }
+      if (main === "TAB") {
+        if (isLongPress || kbState.shift) {
+          if (hasBridge) window.AndroidIME.unindentLine();
+          if (kbState.shift) { kbState.shift = false; updateStatus(); }
+        } else {
+          if (hasBridge) window.AndroidIME.commitText("  ");
+        }
+        return;
+      }
+      if (main === "ENTER") {
+        if (hasBridge) window.AndroidIME.sendKey(KC.ENTER);
+        return;
+      }
+      if (main === "SPACE") {
+        commit(isLongPress ? "    " : " ");
+        return;
+      }
+
+      // Navigation Keys
+      if (main === "▲") { if (hasBridge) window.AndroidIME.sendKey(KC.UP); return; }
+      if (main === "▼") { if (hasBridge) window.AndroidIME.sendKey(KC.DOWN); return; }
+      if (main === "◀") {
+        if (hasBridge) {
+          if (isLongPress) window.AndroidIME.sendKeyWithMeta(KC.LEFT, KC.META_CTRL);
+          else window.AndroidIME.sendKey(KC.LEFT);
+        }
+        return;
+      }
+      if (main === "▶") {
+        if (hasBridge) {
+          if (isLongPress) window.AndroidIME.sendKeyWithMeta(KC.RIGHT, KC.META_CTRL);
+          else window.AndroidIME.sendKey(KC.RIGHT);
+        }
+        return;
+      }
+      if (main === "HOME") { if (hasBridge) window.AndroidIME.sendKey(KC.HOME); return; }
+      if (main === "END") {
+        if (hasBridge) window.AndroidIME.sendKey(isLongPress ? KC.HOME : KC.END);
+        return;
+      }
+
+      // Code Snippets
+      if (type === "snippet") {
+        if (main === "{ }") {
+          commitSnippet(isLongPress || kbState.shift ? "()" : "{}", 1);
+          return;
+        }
+        if (main === "</>") {
+          if (isLongPress || kbState.shift) commit(" => ");
+          else commit("</>");
+          return;
+        }
+      }
+
+      // Standard Characters
+      const isLetter = /^[A-Z]$/.test(main);
+      if (isLongPress && sub) {
+        commit(sub);
+        return;
+      }
+      if (isLetter) {
+        const useUpper = kbState.shift !== kbState.caps;
+        commit(useUpper ? main.toUpperCase() : main.toLowerCase());
+        return;
+      }
+      if (kbState.shift && sub) {
+        commit(sub);
+        return;
+      }
+      commit(main);
+    }
+
+    function renderKeyboard() {
+      keyboardContainer.innerHTML = "";
+      const rowClasses = {
+        fnRow: "row-fn",
+        numRow: "row-num",
+        qwertyRow: "row-qwerty",
+        asdfRow: "row-asdf",
+        zxcvRow: "row-zxcv",
+        bottomRow: "row-bottom"
+      };
+
+      Object.entries(LAYOUT).forEach(([rowKey, keys]) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = `kb-row ${rowClasses[rowKey] || ""}`;
+        if (rowKey === "fnRow" && !kbState.showFn) rowEl.classList.add("hidden-row");
+        rowEl.dataset.row = rowKey;
+
+        keys.forEach((keyObj) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key-btn" + (keyObj.type === "fn" ? " fn-key" : "");
+          btn.dataset.key = keyObj.main;
+          if (/^[A-Z]$/.test(keyObj.main)) btn.dataset.letter = "true";
+
+          if (keyObj.ctrlHint) {
+            const ctrlSpan = document.createElement("span");
+            ctrlSpan.className = "key-ctrl-hint";
+            ctrlSpan.textContent = keyObj.ctrlHint;
+            btn.appendChild(ctrlSpan);
+          }
+
+          if (keyObj.sub) {
+            const subSpan = document.createElement("span");
+            subSpan.className = "key-sub";
+            subSpan.textContent = keyObj.sub;
+            btn.appendChild(subSpan);
+          }
+
+          const mainSpan = document.createElement("span");
+          mainSpan.className = "key-main";
+          mainSpan.textContent = keyObj.main;
+          btn.appendChild(mainSpan);
+
+          let holdTimer = null;
+          let didLongPress = false;
+          let pointerActive = false;
+
+          btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            pointerActive = true;
+            didLongPress = false;
+            btn.classList.add("pressed");
+            if (keyObj.sub) {
+              holdTimer = setTimeout(() => {
+                if (!pointerActive) return;
+                didLongPress = true;
+                btn.classList.add("holding");
+                handleKeyAction(keyObj, true);
+              }, LONG_PRESS_MS);
+            }
+          });
+
+          const endPointer = (shouldFireTap) => {
+            if (!pointerActive) return;
+            pointerActive = false;
+            clearTimeout(holdTimer);
+            btn.classList.remove("pressed", "holding");
+            if (shouldFireTap && !didLongPress) {
+              handleKeyAction(keyObj, false);
+            }
+          };
+
+          btn.addEventListener("pointerup", () => endPointer(true));
+          btn.addEventListener("pointercancel", () => endPointer(false));
+          btn.addEventListener("pointerleave", () => endPointer(false));
+
+          rowEl.appendChild(btn);
+        });
+
+        keyboardContainer.appendChild(rowEl);
+      });
+
+      updateStatus();
+    }
+
+    function toggleFnRow() {
+      kbState.showFn = !kbState.showFn;
+      const fnRowEl = keyboardContainer.querySelector('[data-row="fnRow"]');
+      if (fnRowEl) fnRowEl.classList.toggle("hidden-row", !kbState.showFn);
+      toggleFnBtn.classList.toggle("active", kbState.showFn);
+    }
+
+    toggleFnBtn.addEventListener("click", toggleFnRow);
+    document.getElementById("switchKbBtn").addEventListener("click", () => {
+      if (hasBridge) window.AndroidIME.switchKeyboard();
+    });
+    document.getElementById("hideKbBtn").addEventListener("click", () => {
+      if (hasBridge) window.AndroidIME.hideKeyboard();
+    });
+
+    renderKeyboard();
+  </script>
+</body>
+</html>

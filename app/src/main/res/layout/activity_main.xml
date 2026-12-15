@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#05080d"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CYBER HACKER DECK"
+        android:textColor="#00c853"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="System-wide Multi-Function Keyboard for Android (works in Chrome, WhatsApp, Code Editors, and all apps)."
+        android:textColor="#94a3b8"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnEnableIme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="#131b26"
+        android:text="1. Enable Keyboard in Settings"
+        android:textColor="#38bdf8" />
+
+    <Button
+        android:id="@+id/btnSelectIme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#00c853"
+        android:text="2. Select Cyber Hacker Deck"
+        android:textColor="#052012"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/testInput"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="18dp"
+        android:layout_weight="1"
+        android:background="#0d1117"
+        android:gravity="top|start"
+        android:hint="Tap here to test Cyber Hacker Deck..."
+        android:padding="14dp"
+        android:textColor="#f8fafc"
+        android:textColorHint="#64748b"
+        android:typeface="monospace" />
+
+</LinearLayout>
